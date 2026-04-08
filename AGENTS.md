@@ -1,5 +1,5 @@
-<!-- BEGIN:nextjs-agent-rules -->
-# This is NOT the Next.js you know
+# Agent notes
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` before writing any code. Heed deprecation notices.
-<!-- END:nextjs-agent-rules -->
+This app is **Vite + React 19 + react-router-dom**, not Next.js. Entry: `src/main.tsx` → `src/App.tsx`.
+Shared Zod schemas live under `src/server/validation/` (no `"use server"`). Client validation
+helpers: `src/lib/expenseValidate.ts`, `src/lib/categoryBudgetValidate.ts`.

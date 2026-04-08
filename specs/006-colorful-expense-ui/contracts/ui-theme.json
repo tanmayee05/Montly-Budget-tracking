@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "specs/006-colorful-expense-ui/contracts/ui-theme.json",
+  "title": "UI theme contract (006)",
+  "description": "Presentation contract for KPI emojis and category display presets. Implementation may mirror this in TypeScript.",
+  "type": "object",
+  "properties": {
+    "kpiLabels": {
+      "type": "object",
+      "additionalProperties": { "type": "string" },
+      "properties": {
+        "spent_month": { "const": "💸" },
+        "planned_total": { "const": "💰" },
+        "remaining_positive": { "const": "✅" },
+        "remaining_negative": { "const": "⚠️" },
+        "overspend_banner": { "const": "⚠️" }
+      }
+    },
+    "categoryPresets": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["match", "emoji", "variant"],
+        "properties": {
+          "match": {
+            "type": "array",
+            "items": { "type": "string" },
+            "description": "Case-insensitive substring or synonym list"
+          },
+          "emoji": { "type": "string" },
+          "variant": {
+            "type": "string",
+            "description": "Implementation maps to Tailwind badge bundle, e.g. food | travel | shopping"
+          }
+        }
+      },
+      "default": [
+        { "match": ["food", "dining", "grocery"], "emoji": "🎉", "variant": "food" },
+        { "match": ["travel", "transport", "fuel"], "emoji": "🚗", "variant": "travel" },
+        { "match": ["shop", "shopping", "retail"], "emoji": "🛍️", "variant": "shopping" },
+        { "match": ["bill", "utilities", "rent"], "emoji": "🏠", "variant": "home" },
+        { "match": ["health", "medical"], "emoji": "💊", "variant": "health" },
+        { "match": ["entertainment", "fun"], "emoji": "🎬", "variant": "fun" }
+      ]
+    },
+    "fallback": {
+      "type": "object",
+      "properties": {
+        "emoji": { "const": "📌" },
+        "variantPrefix": {
+          "type": "string",
+          "const": "hash",
+          "description": "Suffix with hash bucket index in implementation"
+        }
+      }
+    },
+    "motion": {
+      "type": "object",
+      "properties": {
+        "hoverTransitionMs": { "type": "integer", "const": 200 },
+        "usePrefersReducedMotion": { "type": "boolean", "const": true }
+      }
+    }
+  }
+}

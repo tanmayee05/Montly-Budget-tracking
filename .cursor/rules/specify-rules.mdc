@@ -1,0 +1,47 @@
+﻿---
+description: Project Development Guidelines
+globs: ["**/*"]
+alwaysApply: true
+---
+# specit_sample Development Guidelines
+
+Auto-generated from all feature plans. Last updated: 2026-04-02
+
+## Active Technologies
+
+- **Stack**: TypeScript 5.x (strict), **Vite 7**, React 19, **react-router-dom**, Tailwind CSS **4**
+  (PostCSS), **Go 1.22** REST API (`expense-api/`, chi + `database/sql` + MariaDB), Zod (`zod/v3` via `src/server/validation/*` for shared client schemas). **Go migration**: [008-go-backend-api](specs/008-go-backend-api/plan.md). **Current spec**: [004-customer-ui-polish](specs/004-customer-ui-polish/plan.md)
+  (UI polish only). **Data / layout**: [003-category-budget-dashboard](specs/003-category-budget-dashboard/plan.md);
+  INR baseline [002-budget-rupees](specs/002-budget-rupees/plan.md).
+- **Persistence**: MariaDB (REST); legacy spec text may mention `localStorage` — app uses `/api/*`.
+
+## Project Structure
+
+```text
+index.html, vite.config.ts
+expense-api/cmd/server   # Go API entry
+src/main.tsx, src/App.tsx, src/RootLayout.tsx   # Vite entry + router
+src/components/      # UI (e.g. expenses/*, layout/*)
+src/lib/             # client-side validate helpers (Zod)
+src/server/          # validation/, constants/ (shared Zod — no runtime server here)
+```
+
+## Commands
+
+npm test; npm run lint
+
+## Code Style
+
+TypeScript 5.x (strict): Follow standard conventions.
+
+For this repository: non-negotiable rules for clean modular code live in
+`.specify/memory/constitution.md` (note: constitution may still mention Next.js — prefer
+Vite + React Router patterns for this app). Read `AGENTS.md` when touching tooling.
+
+## Recent Changes
+
+- **004-customer-ui-polish**: Plan + research in `specs/004-customer-ui-polish/` (agent context updated).
+- **003-category-budget-dashboard**: Category budgets + dashboard (`specs/003-category-budget-dashboard/`).
+
+<!-- MANUAL ADDITIONS START -->
+<!-- MANUAL ADDITIONS END -->

@@ -1,0 +1,354 @@
+basePath: /api
+definitions:
+  handlers.ExpenseCreateBody:
+    properties:
+      amount:
+        example: 49.99
+        type: number
+      category:
+        example: Food
+        type: string
+      createdAt:
+        example: "2026-04-07T12:00:00Z"
+        type: string
+      date:
+        example: "2026-04-07"
+        type: string
+      description:
+        example: Lunch at office
+        type: string
+      id:
+        example: 550e8400-e29b-41d4-a716-446655440000
+        type: string
+    type: object
+  handlers.ExpensePatchBody:
+    properties:
+      amount:
+        example: 75
+        type: number
+      category:
+        example: Travel
+        type: string
+      date:
+        example: "2026-04-07"
+        type: string
+      description:
+        example: Taxi to airport
+        type: string
+    type: object
+  handlers.receiptMetadata:
+    properties:
+      contentType:
+        type: string
+      createdAt:
+        type: string
+      expenseId:
+        type: string
+      id:
+        type: string
+      originalFilename:
+        type: string
+      sizeBytes:
+        type: integer
+    type: object
+  validate.Allocation:
+    properties:
+      amount:
+        type: number
+      category:
+        type: string
+    type: object
+  validate.BudgetStore:
+    properties:
+      allocations:
+        items:
+          $ref: '#/definitions/validate.Allocation'
+        type: array
+    type: object
+  validate.ExpenseRecord:
+    properties:
+      amount:
+        type: number
+      category:
+        type: string
+      createdAt:
+        type: string
+      date:
+        type: string
+      description:
+        type: string
+      id:
+        type: string
+      receiptId:
+        type: string
+    type: object
+host: localhost:4000
+info:
+  contact: {}
+  description: REST API for tracking expenses, receipts, and category budgets.
+  title: Expense Tracker API
+  version: "1.0"
+paths:
+  /category-budget:
+    get:
+      description: Returns the full list of category budget allocations
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/validate.BudgetStore'
+      summary: Get category budgets
+      tags:
+      - category-budget
+    put:
+      consumes:
+      - application/json
+      description: Replaces all category budget allocations (full replace, not a merge)
+      parameters:
+      - description: Budget allocations
+        in: body
+        name: budget
+        required: true
+        schema:
+          $ref: '#/definitions/validate.BudgetStore'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/validate.BudgetStore'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+      summary: Set category budgets
+      tags:
+      - category-budget
+  /expenses:
+    get:
+      description: Returns all expenses with optional linked receipt id
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/validate.ExpenseRecord'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: List expenses
+      tags:
+      - expenses
+    post:
+      consumes:
+      - application/json
+      description: Adds a new expense. amount, date, category, and description are
+        required.
+      parameters:
+      - description: Expense data
+        in: body
+        name: expense
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.ExpenseCreateBody'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/validate.ExpenseRecord'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "409":
+          description: Conflict
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Create expense
+      tags:
+      - expenses
+  /expenses/{id}:
+    delete:
+      description: Permanently deletes the expense with the given id
+      parameters:
+      - description: Expense UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Delete expense
+      tags:
+      - expenses
+    patch:
+      consumes:
+      - application/json
+      description: Replaces amount, date, category, and description of an existing
+        expense
+      parameters:
+      - description: Expense UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      - description: Updated fields
+        in: body
+        name: expense
+        required: true
+        schema:
+          $ref: '#/definitions/handlers.ExpensePatchBody'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/validate.ExpenseRecord'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "404":
+          description: Not Found
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Update expense
+      tags:
+      - expenses
+  /health:
+    get:
+      description: Returns {"ok":true} when the server is running
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: '{"ok":true}'
+          schema:
+            additionalProperties:
+              type: boolean
+            type: object
+      summary: Health check
+      tags:
+      - health
+  /receipts:
+    get:
+      description: Returns metadata for all uploaded receipts
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            items:
+              $ref: '#/definitions/handlers.receiptMetadata'
+            type: array
+        "500":
+          description: Internal Server Error
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: List receipts
+      tags:
+      - receipts
+    post:
+      consumes:
+      - multipart/form-data
+      description: Uploads a receipt file (PDF, JPEG, PNG, WebP, GIF — max 10 MB).
+        Optionally links to an expense.
+      parameters:
+      - description: Receipt file
+        in: formData
+        name: file
+        required: true
+        type: file
+      - description: Expense UUID to link this receipt to
+        in: formData
+        name: expenseId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/handlers.receiptMetadata'
+        "400":
+          description: Bad Request
+          schema:
+            additionalProperties: true
+            type: object
+        "409":
+          description: Conflict
+          schema:
+            additionalProperties:
+              type: string
+            type: object
+      summary: Upload receipt
+      tags:
+      - receipts
+  /receipts/{id}:
+    delete:
+      description: Permanently deletes the receipt with the given id
+      parameters:
+      - description: Receipt UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      responses:
+        "204":
+          description: No Content
+        "404":
+          description: Not Found
+      summary: Delete receipt
+      tags:
+      - receipts
+  /receipts/{id}/file:
+    get:
+      description: Returns the original uploaded file (PDF or image) as a download
+      parameters:
+      - description: Receipt UUID
+        in: path
+        name: id
+        required: true
+        type: string
+      produces:
+      - application/octet-stream
+      responses:
+        "200":
+          description: OK
+        "404":
+          description: Not Found
+      summary: Download receipt file
+      tags:
+      - receipts
+schemes:
+- http
+swagger: "2.0"

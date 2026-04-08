@@ -1,36 +1,36 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# specit_sample — INR expense tracker
 
-## Getting Started
+Vite + React 19 + TypeScript + Tailwind CSS 4 + react-router-dom. **Expense and category-budget data are stored in MariaDB (or MySQL)** and accessed through a small **Express REST API** (`server/`). Vite proxies `/api` → `http://127.0.0.1:4000` during `npm run dev` and `npm run preview`.
 
-First, run the development server:
+## Prerequisites
+
+- **Node.js** 20+  
+- **MariaDB/MySQL** running and reachable  
+- **`.env`** in the repo root (copy from `.env.example`) with `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD`, `DB_NAME`, `API_PORT`. **Never commit `.env`.**
+
+The API creates the database and tables on startup if they are missing.
+
+## Scripts
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev          # Vite (3000) + API (4000) together
+npm run dev:client   # Vite only
+npm run dev:api      # API only (tsx watch)
+npm run build
+npm run preview      # static preview + same /api proxy
+npm run lint
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open **http://localhost:3000** after `npm run dev`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+- `server/` — Express app, MariaDB pool, REST routes  
+- `src/main.tsx` — Vite entry  
+- `src/App.tsx` — routes  
+- `src/components/` — UI  
+- `src/lib/` — client Zod validation  
+- `src/server/validation/` & `src/server/constants/` — shared schemas / presets  
 
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+Feature notes: `specs/007-rest-mariadb/plan.md`. Smoke steps: `specs/001-expense-tracker/quickstart.md` (update mentally: data is via API/DB, not localStorage).

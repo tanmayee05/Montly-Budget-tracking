@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.spec/expense-tracker/category-budget-store.schema.json",
+  "title": "Category budget store (localStorage)",
+  "type": "object",
+  "required": ["allocations"],
+  "properties": {
+    "allocations": {
+      "type": "array",
+      "description": "Planned INR per category for the month; monthly total = sum of amounts",
+      "items": {
+        "type": "object",
+        "required": ["category", "amount"],
+        "additionalProperties": false,
+        "properties": {
+          "category": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Expense category name (preset or custom)"
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Planned spend in INR for this category (non-negative, finite)"
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": false
+}

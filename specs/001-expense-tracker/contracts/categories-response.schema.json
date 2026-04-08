@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.spec/expense-tracker/categories-response.schema.json",
+  "title": "Categories API response",
+  "type": "object",
+  "required": ["presets"],
+  "properties": {
+    "presets": {
+      "type": "array",
+      "items": { "type": "string", "minLength": 1 },
+      "description": "Ordered preset category labels"
+    }
+  },
+  "additionalProperties": false
+}

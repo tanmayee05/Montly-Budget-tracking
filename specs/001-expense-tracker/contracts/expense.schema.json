@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.spec/expense-tracker/expense.schema.json",
+  "title": "Expense",
+  "type": "object",
+  "required": ["id", "amount", "date", "category", "description"],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Stable unique id (UUID recommended)"
+    },
+    "amount": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "Positive amount in single default currency"
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "description": "Calendar date of spend (ISO date)"
+    },
+    "category": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Non-empty label; preset and/or custom"
+    },
+    "description": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Free-text description"
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "Optional creation timestamp"
+    }
+  },
+  "additionalProperties": false
+}

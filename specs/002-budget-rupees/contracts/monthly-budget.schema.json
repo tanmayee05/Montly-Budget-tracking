@@ -1,0 +1,15 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://local.spec/expense-tracker/monthly-budget.schema.json",
+  "title": "Monthly budget (localStorage)",
+  "type": "object",
+  "required": ["amount"],
+  "properties": {
+    "amount": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "Monthly cap in INR (positive, finite)"
+    }
+  },
+  "additionalProperties": false
+}

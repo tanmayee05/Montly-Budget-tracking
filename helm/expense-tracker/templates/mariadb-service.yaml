@@ -1,0 +1,18 @@
+{{- if .Values.mariadb.enabled }}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "expense-tracker.fullname" . }}-mariadb
+  labels:
+    {{- include "expense-tracker.labels" . | nindent 4 }}
+    app.kubernetes.io/component: mariadb
+spec:
+  type: ClusterIP
+  ports:
+    - port: 3306
+      targetPort: mysql
+      protocol: TCP
+      name: mysql
+  selector:
+    {{- include "expense-tracker.mariadbSelectorLabels" . | nindent 4 }}
+{{- end }}

@@ -1,0 +1,49 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://specit-sample.local/schemas/receipts-list-item.json",
+  "title": "ReceiptMetadata",
+  "description": "Receipt row as returned by GET /api/receipts and POST /api/receipts (no file body).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "id",
+    "originalFilename",
+    "contentType",
+    "sizeBytes",
+    "createdAt"
+  ],
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "UUID string"
+    },
+    "originalFilename": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 255
+    },
+    "contentType": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 127
+    },
+    "sizeBytes": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 10485760
+    },
+    "createdAt": {
+      "type": "string",
+      "format": "date-time",
+      "description": "ISO 8601 timestamp in UTC"
+    },
+    "expenseId": {
+      "type": "string",
+      "minLength": 36,
+      "maxLength": 36,
+      "description": "Expense UUID when this receipt is linked to an expense"
+    }
+  }
+}

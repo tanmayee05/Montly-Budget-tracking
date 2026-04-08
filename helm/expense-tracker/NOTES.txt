@@ -1,0 +1,28 @@
+1. Application URL:
+{{- if .Values.ingress.enabled }}
+{{- range .Values.ingress.hosts }}
+  - http{{ if $.Values.ingress.tls }}s{{ end }}://{{ .host }}
+{{- end }}
+{{- else if contains "NodePort" .Values.service.type }}
+  export NODE_PORT=$(kubectl get --namespace {{ .Release.Namespace }} -o jsonpath="{.spec.ports[0].nodePort}" services {{ include "expense-tracker.fullname" . }})
+  export NODE_IP=$(kubectl get nodes -o jsonpath="{.items[0].status.addresses[0].address}")
+  echo http://$NODE_IP:$NODE_PORT
+{{- else if contains "LoadBalancer" .Values.service.type }}
+  kubectl get --namespace {{ .Release.Namespace }} svc {{ include "expense-tracker.fullname" . }} -w
+  export SERVICE_IP=$(kubectl get svc --namespace {{ .Release.Namespace }} {{ include "expense-tracker.fullname" . }} -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
+  echo http://$SERVICE_IP:{{ .Values.service.port }}
+{{- else if contains "ClusterIP" .Values.service.type }}
+  kubectl --namespace {{ .Release.Namespace }} port-forward svc/{{ include "expense-tracker.fullname" . }} 8080:{{ .Values.service.port }}
+  Then open http://127.0.0.1:8080
+{{- end }}
+
+2. Database:
+{{- if .Values.mariadb.enabled }}
+   Bundled MariaDB: Service {{ include "expense-tracker.mariadbHost" . }}:3306 (image {{ .Values.mariadb.image.repository }}:{{ .Values.mariadb.image.tag }}).
+   Persistence: {{ if .Values.mariadb.persistence.enabled }}PVC {{ .Values.mariadb.persistence.size }}{{ else }}emptyDir (data lost on pod delete){{ end }}.
+{{- else }}
+   External DB: set env.DB_HOST. Database env.DB_NAME should exist.
+{{- end }}
+   DB_SKIP_CREATE_DATABASE={{ .Values.env.DB_SKIP_CREATE_DATABASE }}.
+
+3. Health check: GET /api/health
