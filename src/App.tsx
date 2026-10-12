@@ -8,7 +8,7 @@ import { ReceiptsPage } from "@/src/components/receipts/pages/ReceiptsPage";
 
 export function App() {
   return (
-    <BrowserRouter>
+    <BrowserRouter basename="/Montly-Budget-tracking">
       <Routes>
         <Route element={<RootLayout />}>
           <Route path="/" element={<DashboardHome />} />
